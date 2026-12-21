@@ -6,7 +6,7 @@
 <title>바이브 스타디움</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="lib/blackhansans.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
   .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 70px; }
   .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -15,6 +15,8 @@
   .enter .name { font-family: 'Black Han Sans', sans-serif; font-size: clamp(2.6rem, 9vw, 4.2rem); line-height: 1.05; }
   .enter .name b { color: var(--accent); font-weight: 400; }
 </style>
+<link rel="stylesheet" href="theme.css?v=10">
+<script>try { if (localStorage.getItem('vibe_theme') === 'ppt') document.documentElement.dataset.theme = 'ppt'; } catch (e) { /* */ }</script>
 </head>
 <body>
 <div id="demo" class="demo-banner" hidden>체험 모드예요 (이 컴퓨터 안에서만 연결돼요)</div>
@@ -25,13 +27,13 @@
   <main id="app"><p class="muted center" style="margin-top:35vh">불러오는 중…</p></main>
 </div>
 <div id="toast" role="status"></div>
-<script src="config.js?v=9"></script>
-<script src="common.js?v=9"></script>
-<script src="games.js?v=9"></script>
-<script src="acts.js?v=9"></script>
-<script src="ui.js?v=9"></script>
-<script src="pdf.js?v=9"></script>
-<script src="day2.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="common.js?v=10"></script>
+<script src="games.js?v=10"></script>
+<script src="acts.js?v=10"></script>
+<script src="ui.js?v=10"></script>
+<script src="pdf.js?v=10"></script>
+<script src="day2.js?v=10"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, copy, play, acts, watch, list } = VP, A = ACTS, app = $('#app'), top = $('#top');
@@ -95,6 +97,7 @@
   }
   function render() {
     if (!data.meta) { room = ''; return join('방이 닫혔어요. 선생님께 번호를 다시 받아 주세요.'); }
+    VP.theme(data.meta.theme, (data.phase || {}).act);
     if (!me()) { if (key !== 'nick') { key = 'nick'; nick(); } else drawNames(); return; }
     const id = room + cid; // 들어온 뒤 한 번, 저장된 기획서와 게임을 먼저 가져옴 (빈 기획서로 덮어쓰지 않게)
     if (synced !== id) { if (syncing !== id) { syncing = id; pull().catch(() => { syncing = ''; setTimeout(render, 2000); }).then((ok) => { if (ok && syncing === id) { synced = id; syncing = ''; key = ''; render(); } }); } return; }
@@ -108,7 +111,7 @@
     }
     if (k !== key) {
       key = k; clear(); const a = A.LIST.find((x) => x.id === p.act);
-      app.innerHTML = (a && a.title ? `<h1>${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>` : '') + '<div id="v" class="pop"></div>';
+      app.innerHTML = (a && a.title ? `<h1 data-kick="${a.day}차시 · ${esc(a.name)}">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>` : '') + '<div id="v" class="pop"></div>';
       view = (V[p.act] || V.wait)($('#v'), p) || null; scrollTo(0, 0);
     }
     if (view) view(data.phase || {});
