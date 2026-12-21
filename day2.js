@@ -296,12 +296,19 @@ const pics = async (c) => { const [t, p] = await Promise.all([DB.get(P('timg/' +
         };
       },
       show(r) {
-        let who; r.innerHTML = '<div id="cur"></div><div id="fb" style="margin-top:14px"></div><div class="ctrl"><button class="btn big pri" data-do="next">다음 발표자 뽑기</button></div><div class="card" style="margin-top:22px"><h2 id="ln" style="margin-bottom:12px"></h2><div class="chips" id="od"></div></div>';
+        let who; r.innerHTML = '<div id="cur"></div><div id="fb" style="margin-top:14px"></div><div class="ctrl"><button class="btn big pri" data-do="next">다음 발표자 뽑기</button><button class="btn big" data-do="again" hidden>다시 뽑기</button><button class="btn big" data-do="clear" hidden>처음부터 다시</button></div><div class="card" style="margin-top:22px"><h2 id="ln" style="margin-bottom:12px"></h2><div class="chips" id="od"></div></div>';
         const ready = () => Object.keys(pl()).filter((c) => (x.data.gmeta || {})[c] || A.filled((x.data.plan || {})[c]) > 2), sh = () => x.data.shown || {};
         const go = async (c) => { await DB.set(P('shown/' + c), true); setPh({ act: 'show', q: 0, who: c }); };
-        acts(r, { dc, who: (b) => go(b.dataset.id), next() { const l = ready().filter((c) => !sh()[c]); if (!l.length) return toast('모두 발표했어요! 다음은 게임 대회예요.'); go(l[Math.floor(Math.random() * l.length)]); } });
+        acts(r, { dc, who: (b) => go(b.dataset.id), next() { const l = ready().filter((c) => !sh()[c]); if (!l.length) return toast('모두 발표했어요! 다시 하려면 [처음부터 다시]를 누르세요.'); go(l[Math.floor(Math.random() * l.length)]); },
+          async again() { // 방금 뽑은 사람은 안 한 것으로 되돌리고 다른 사람을 뽑기
+            const w = x.ph().who, l = ready().filter((c) => c !== w && !sh()[c]); if (!w) return;
+            if (!l.length) return toast('뽑을 다른 사람이 없어요. [처음부터 다시]를 누르세요.');
+            await DB.remove(P('shown/' + w)); go(l[Math.floor(Math.random() * l.length)]);
+          },
+          async clear() { if (!confirm('누가 발표했는지 기록을 지우고 처음부터 뽑을까요?\n발표자료와 받은 반응은 그대로 남아요.')) return; if (await DB.set(P('shown'), null)) { await setPh({ act: 'show', q: 0 }); toast('지웠어요. 처음부터 뽑을 수 있어요.'); } } });
         return async (ph) => {
           const w = ph.who || '', l = ready();
+          $('[data-do=again]', r).hidden = !w; $('[data-do=clear]', r).hidden = !w && !Object.keys(sh()).length;
           $('#ln').textContent = `발표할 사람 (${l.filter((c) => sh()[c]).length}/${l.length}명 했어요)`;
           $('#od').innerHTML = l.map((c) => `<button class="chip ${sh()[c] ? 'ok' : ''}" data-do="who" data-id="${esc(c)}">${sh()[c] ? '✔ ' : ''}${esc(nameOf(c))}</button>`).join('');
           $('#fb').innerHTML = w ? fbList('stars2', w, A.STARS) : '';
