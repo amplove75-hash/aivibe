@@ -65,9 +65,36 @@
     }
 
     return {
-      refine(r) {
-        r.innerHTML = `<div class="card" style="margin-bottom:22px"><h2>짝에게 읽어 주고 확인해요</h2>${checks('refine', A.CHK5)}<p class="muted small">짝이 못 알아들으면 아래 칸을 더 쉽게 고쳐 써요.</p></div><div id="pf"></div>`;
-        onCheck(r, 'refine', A.CHK5, (n) => { if (n === A.CHK5.length) toast('기획서 준비 완료!'); }); return x.V.plan($('#pf'));
+      refine(r) { // 내가 쓴 기획서를 한 장으로 보여 주고 그 자리에서 고침
+        const D = x.D, must = ['goal', 'r1', 'r2'], mineN = A.filled(D.plan);
+        const others = mineN > 2 ? [] : Object.entries(x.data.plan || {}).filter(([c, p]) => c !== x.cid && A.filled(p) > 2);
+        const field = ([k, l, h]) => `<div class="prow" data-row="${k}"><label for="pf_${k}">${l}</label><div>${k === 'ctrl' ? `<select class="input" id="pf_ctrl" data-k="ctrl"><option value="">고르기</option>${[...new Set([...A.CTRL, D.plan.ctrl].filter(Boolean))].map((c) => `<option ${D.plan.ctrl === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : `<textarea class="input" id="pf_${k}" data-k="${k}" rows="1" maxlength="60" placeholder="${h || '여기에 써요'}">${esc(D.plan[k] || '')}</textarea>`}</div></div>`;
+        r.innerHTML = `${others.length ? `<div class="card" style="margin-bottom:22px"><h2>전에 쓴 기획서가 있나요?</h2><p class="muted" style="margin:4px 0 14px">내가 쓴 기획서를 누르면 여기로 불러와요. 없으면 아래에 새로 써도 돼요.</p><div class="chips">${others.map(([c, p]) => `<button class="btn" data-do="take" data-id="${esc(c)}">${esc(p.name || '이름 없는 게임')} <span class="muted small">${esc(nameOf(c))}</span></button>`).join('')}</div></div>` : ''}
+          <div class="psheet"><div class="card"><div class="row"><h2 class="grow">내 기획서</h2><b class="small" id="pn"></b></div><p class="muted" style="margin:2px 0 12px">고치고 싶은 칸을 눌러 바로 바꿔요. 쓰는 대로 저장돼요.</p>${A.PLAN.map(field).join('')}<p class="center" style="margin-top:14px"><b id="sv">${mineN ? '✔ 전에 쓴 내용을 불러왔어요' : ''}</b></p></div>
+          <div class="stack"><div class="card"><h2>짝에게 읽어 주고 확인해요</h2>${checks('refine', A.CHK5)}<p class="muted small">짝이 못 알아들으면 기획서를 더 쉽게 고쳐 써요.</p></div><div class="card"><h2 style="margin-bottom:10px">화면 그림</h2>${x.PAD}</div><div class="card"><h2>AI에게 할 첫 요청</h2><div class="prompt" id="pr"></div><div class="row"><button class="btn" data-do="cp">복사하기</button><button class="btn green" data-do="pdf">PDF로 받기</button></div></div></div></div>`;
+        const size = (t) => { if (t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px'; };
+        const sizeAll = () => r.querySelectorAll('textarea[data-k]').forEach(size);
+        const d = () => {
+          $('#pr').textContent = A.planPrompt(D.plan); $('#pn').textContent = `${A.filled(D.plan)}/${A.PLAN.length}칸`;
+          r.querySelectorAll('[data-row]').forEach((w) => w.classList.toggle('need', must.includes(w.dataset.row) && !has(D.plan[w.dataset.row])));
+        };
+        r.querySelectorAll('[data-k]').forEach((t) => {
+          t.oninput = () => { if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); D.plan[t.dataset.k] = t.value; size(t); d(); $('#sv').textContent = '저장하는 중…'; savePlan(); };
+          t.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault(); };
+        });
+        d(); sizeAll(); if (document.fonts) document.fonts.ready.then(sizeAll);
+        const ro = new ResizeObserver(() => { if (r.isConnected) sizeAll(); else ro.disconnect(); }); ro.observe(r.querySelector('.psheet > .card'));
+        const clr = x.drawPad(); onCheck(r, 'refine', A.CHK5, (n) => { if (n === A.CHK5.length) toast('기획서 준비 완료!'); });
+        acts(r, {
+          clr, pdf: x.myPDF, cp: () => copy(A.planPrompt(D.plan)),
+          async take(b) {
+            const id = b.dataset.id, p = (x.data.plan || {})[id], me = x.cid; if (!p) return;
+            if (!confirm(`"${p.name || '이름 없는 게임'}" (${nameOf(id)})이 내가 쓴 기획서가 맞나요?\n\n맞으면 [확인]을 눌러 불러와요. 친구 기획서는 고르지 마세요.`)) return;
+            b.disabled = true; let img = ''; try { img = await DB.get(P('pimg/' + id)); } catch (e) { b.disabled = false; return toast('불러오지 못했어요. 다시 눌러 주세요.'); }
+            if (!r.isConnected || me !== x.cid) return;
+            D.plan = { ...p }; D.img = img || ''; savePlan(true); x.V.refine(r); toast('기획서를 불러왔어요!');
+          },
+        });
       },
       build(r) {
         const D = x.D, by = Object.fromEntries(A.PLAN.map((y) => [y[0], y])), need = ['goal', 'hero', 'r1', 'r2'].filter((k) => !has(D.plan[k]));

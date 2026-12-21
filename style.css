@@ -101,3 +101,11 @@ button.gcard:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--line
 .rank { display: grid; grid-template-columns: 60px 1fr auto; gap: 12px; align-items: center; padding: 8px 6px; border-bottom: 2.5px dashed var(--card2); font-weight: 800; } .rank .disp { font-size: 1.5rem; color: var(--accent); } .rank:first-child { background: var(--yellow); border-radius: 14px; }
 .cupg { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; } @media (max-width: 1000px) { .cupg { grid-template-columns: 1fr; } }
 .award .ic { font-size: 4rem; line-height: 1.2; } .award h2 { font-size: 1.8rem; margin: 6px 0; overflow-wrap: anywhere; } .award p { font-size: 1.3rem; font-weight: 800; min-height: 1.5em; } .award.w0 { background: var(--yellow); } .award.fav { background: var(--rose); }
+
+/* 기획서 고치기: 한 장으로 보면서 바로 고치기 */
+.psheet { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; } @media (max-width: 860px) { .psheet { grid-template-columns: 1fr; } }
+.prow { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: center; padding: 6px 0; border-top: 1.5px solid var(--card2); } .prow label { font-weight: 800; color: var(--sub); }
+.prow .input { background: transparent; border-color: transparent; padding: 7px 10px; font-weight: 700; } .prow textarea.input { min-height: 0; resize: none; overflow: hidden; }
+.prow .input:hover { border-color: var(--line); } .prow .input:focus { background: #fff; border-color: var(--blue); }
+.prow.need .input { background: var(--rose); border-color: var(--bad); } .prow.need label::after { content: '비어 있어요'; display: block; color: var(--bad); font-size: .82rem; }
+@media (max-width: 480px) { .prow { grid-template-columns: 1fr; gap: 2px; } }
