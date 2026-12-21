@@ -6,7 +6,7 @@
 <title>바이브 스타디움</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="lib/blackhansans.css">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
   .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 70px; }
   .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -15,7 +15,7 @@
   .enter .name { font-family: 'Black Han Sans', sans-serif; font-size: clamp(2.6rem, 9vw, 4.2rem); line-height: 1.05; }
   .enter .name b { color: var(--accent); font-weight: 400; }
 </style>
-<link rel="stylesheet" href="theme.css?v=11">
+<link rel="stylesheet" href="theme.css?v=12">
 <script>try { if (localStorage.getItem('vibe_theme') === 'ppt') document.documentElement.dataset.theme = 'ppt'; } catch (e) { /* */ }</script>
 </head>
 <body>
@@ -27,13 +27,13 @@
   <main id="app"><p class="muted center" style="margin-top:35vh">불러오는 중…</p></main>
 </div>
 <div id="toast" role="status"></div>
-<script src="config.js?v=11"></script>
-<script src="common.js?v=11"></script>
-<script src="games.js?v=11"></script>
-<script src="acts.js?v=11"></script>
-<script src="ui.js?v=11"></script>
-<script src="pdf.js?v=11"></script>
-<script src="day2.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="common.js?v=12"></script>
+<script src="games.js?v=12"></script>
+<script src="acts.js?v=12"></script>
+<script src="ui.js?v=12"></script>
+<script src="pdf.js?v=12"></script>
+<script src="day2.js?v=12"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, copy, play, acts, watch, list } = VP, A = ACTS, app = $('#app'), top = $('#top');
@@ -42,7 +42,7 @@
   let cid = VP.clientId(), room = '', data = null, unsub = null, key = '', stops = [], view = null, D = null;
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const P = (p) => `rooms/${room}/${p}`, me = () => ((data.players || {})[cid] || {}).name, nameOf = (c) => ((data.players || {})[c] || {}).name || '친구';
-  const KEYS = ['meta', 'phase', 'players', 'bal', 'pen', 'notes', 'hearts', 'cmp', 'lab', 'gmeta', 'stars', 'plan', 'pst', 'stars2', 'bugs', 'intro', 'cup', 'vote'];
+  const KEYS = ['meta', 'phase', 'players', 'bal', 'pen', 'notes', 'hearts', 'cmp', 'lab', 'gmeta', 'stars', 'plan', 'pst', 'stars2', 'bugs', 'intro', 'talk', 'cup', 'vote'];
 
   /* 내 작업은 방·학생별로 이 기기에 저장 */
   const dk = () => `vibe_d_${room}_${cid}`;

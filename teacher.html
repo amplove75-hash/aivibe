@@ -6,7 +6,7 @@
 <title>바이브 스타디움 · 선생님</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="lib/blackhansans.css">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
   body { font-size: 18px; }
   .sticky { position: sticky; top: 0; z-index: 10; } .track { height: 20px; }
@@ -26,7 +26,7 @@
   .memos .memo { font-size: 1.15rem; } .modal { padding: 12px; } .modal > .card:has(#ps) { width: min(1600px, 100%); max-height: calc(100vh - 24px); padding: 14px 18px; } .modal .frame { height: max(320px, calc(100vh - 190px)); }
   @media (max-width: 900px) { .joinrow { flex-direction: column; align-items: flex-start; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=11">
+<link rel="stylesheet" href="theme.css?v=12">
 <script>try { if (localStorage.getItem('vibe_theme') === 'ppt') document.documentElement.dataset.theme = 'ppt'; } catch (e) { /* */ }</script>
 </head>
 <body>
@@ -36,13 +36,13 @@
 <main id="main"><p class="muted center" style="margin-top:30vh">불러오는 중…</p></main>
 <div id="overlay"></div><div id="toast" role="status"></div>
 <script src="lib/qrcode.js"></script>
-<script src="config.js?v=11"></script>
-<script src="common.js?v=11"></script>
-<script src="games.js?v=11"></script>
-<script src="acts.js?v=11"></script>
-<script src="ui.js?v=11"></script>
-<script src="pdf.js?v=11"></script>
-<script src="day2.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="common.js?v=12"></script>
+<script src="games.js?v=12"></script>
+<script src="acts.js?v=12"></script>
+<script src="ui.js?v=12"></script>
+<script src="pdf.js?v=12"></script>
+<script src="day2.js?v=12"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, play, acts, watch, list, joinUrl } = VP, A = ACTS, main = $('#main'), top = $('#top'), tabs = $('#tabs'), ov = $('#overlay');
@@ -51,7 +51,7 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } } };
   const RK = mode === 'demo' ? 'vibe_t_demo' : 'vibe_t_rooms';
   let room = '', data = null, unsub = null, key = '', stops = [], view = null;
-  const KEYS = ['meta', 'phase', 'players', 'bal', 'pen', 'notes', 'hearts', 'cmp', 'lab', 'prog', 'gmeta', 'stars', 'plan', 'pst', 'stars2', 'bugs', 'intro', 'shown', 'cup', 'vote'];
+  const KEYS = ['meta', 'phase', 'players', 'bal', 'pen', 'notes', 'hearts', 'cmp', 'lab', 'prog', 'gmeta', 'stars', 'plan', 'pst', 'stars2', 'bugs', 'intro', 'talk', 'shown', 'cup', 'vote'];
   const P = (p) => `rooms/${room}/${p}`, pl = () => data.players || {}, N = () => Object.keys(pl()).length, nameOf = (c) => (pl()[c] || {}).name || '?';
   const base = () => location.pathname + (mode === 'demo' ? '?demo=1' : '');
   VP.online((v) => { net = v; if (data && room) drawTop(); });
@@ -124,7 +124,7 @@
         const a = document.createElement('a'), t = new Date(); a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'vibe-backup', room: c, at: +t, data: d })], { type: 'application/json' }));
         a.download = `백업_${n}_${c}_${t.getMonth() + 1}월${t.getDate()}일.json`.replace(/[\\/:*?"<>|]/g, ''); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('백업 파일을 받았어요.');
       },
-      async rs() { if (!confirm('닉네임만 남기고 투표, 쪽지, 제출한 게임, 기획서를 모두 지울까요? 되돌릴 수 없어요.')) return; const o = { games: null, pimg: null }; KEYS.forEach((k) => { if (!['meta', 'players', 'phase'].includes(k)) o[k] = null; }); o.phase = { act: 'join', t: Date.now() }; await DB.update(`rooms/${room}`, o); ov.innerHTML = ''; toast('지웠어요.'); },
+      async rs() { if (!confirm('닉네임만 남기고 투표, 쪽지, 제출한 게임, 기획서를 모두 지울까요? 되돌릴 수 없어요.')) return; const o = { games: null, pimg: null, timg: null }; KEYS.forEach((k) => { if (!['meta', 'players', 'phase'].includes(k)) o[k] = null; }); o.phase = { act: 'join', t: Date.now() }; await DB.update(`rooms/${room}`, o); ov.innerHTML = ''; toast('지웠어요.'); },
       async rm() { if (!confirm(`${room}번 방을 삭제할까요? 학생들의 게임과 기획서까지 모두 사라지고 되돌릴 수 없어요.`)) return; const c = room; leave(); if (await DB.remove(`rooms/${c}`)) { store.set(RK, store.get(RK, []).filter((r) => r.c !== c)); picker('방을 삭제했어요.'); } else open(c); },
     }, true);
   }
