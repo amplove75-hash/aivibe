@@ -314,15 +314,34 @@ const pics = async (c) => { const [t, p] = await Promise.all([DB.get(P('timg/' +
           $('#fb').innerHTML = w ? fbList('stars2', w, A.STARS) : '';
           if (w === who) return; who = w; const box = $('#cur');
           if (!w) { box.innerHTML = '<div class="card center" style="padding:50px 20px"><div style="font-size:5rem">🎤</div><h1>누가 먼저 발표할까요?</h1><p class="lead">발표자를 뽑으면 게임이 여기에 바로 열려요.</p></div>'; return; }
-          const g = (x.data.gmeta || {})[w] || {}, i = (x.data.intro || {})[w] || {}, p = (x.data.plan || {})[w] || {}, tk = (x.data.talk || {})[w], a = (tk || {}).goal || i.a || p.goal;
-          box.innerHTML = `<div class="card"><h1>${esc(g.title || p.name || '제목 없는 게임')} <span class="muted small">${esc(nameOf(w))}</span></h1>${a ? `<p class="lead">${esc(a)}</p>` : ''}${i.b && !tk ? `<p style="margin:8px 0"><span class="ticket">가장 좋아진 점</span> <b>${esc(i.b)}</b></p>` : ''}${tk ? `<div class="row" id="dk"><button class="btn sm on" data-k="g">▶ 게임</button>${A.DECK.map((y, n) => `<button class="btn sm" data-k="${n}">${n + 1} ${y[0]}</button>`).join('')}</div>` : ''}<div id="ps" style="margin-top:14px"></div></div>`;
-          const [c, im] = await Promise.all([g.title ? DB.get(P('games/' + w)) : null, tk ? pics(w) : null]), b = $('#ps', box); if (who !== w || !b) return;
-          const open = (k) => {
-            box.querySelectorAll('#dk button').forEach((y) => y.classList.toggle('on', y.dataset.k === k));
-            if (k !== 'g') b.innerHTML = slide(+k, (x.data.talk || {})[w] || tk, g.title || p.name, im); else if (c) play(b, String(c), false); else b.innerHTML = A.planHTML(p, '');
+          const g = (x.data.gmeta || {})[w] || {}, i = (x.data.intro || {})[w] || {}, p = (x.data.plan || {})[w] || {}, tk = (x.data.talk || {})[w], a = (tk || {}).goal || i.a || p.goal, title = g.title || p.name;
+          // 발표자료를 안 만든 학생은 기획서로 채워서 보여 줌
+          const T = () => (x.data.talk || {})[w] || { problem: p.problem, goal: i.a || p.goal, key: p.ctrl, react: p.ok, ask: '', fix: '' };
+          const D3 = A.DECK.map((y, n) => [String(n), `${n + 1} ${y[0]}`]), PG = [D3[0], D3[1], ['g', '▶ 게임 시연'], D3[2], ['s', '📜 대본']]; // 대본 순서: 문제 → 게임 → 시연 → 비법
+          box.innerHTML = `<div class="card"><h1>${esc(title || '제목 없는 게임')} <span class="muted small">${esc(nameOf(w))}</span></h1>${a ? `<p class="lead">${esc(a)}</p>` : ''}${i.b && !tk ? `<p style="margin:8px 0"><span class="ticket">가장 좋아진 점</span> <b>${esc(i.b)}</b></p>` : ''}<div class="row" id="dk">${PG.map(([k, l]) => `<button class="btn sm" data-k="${k}">${l}</button>`).join('')}<span class="grow"></span><button class="btn sm pri" data-k="big">⛶ 크게 띄우기</button></div>${tk ? '' : '<p class="muted small" style="margin-top:6px">발표자료를 만들지 않아서 기획서 내용으로 보여 줘요.</p>'}<div id="ps" style="margin-top:14px"></div></div>`;
+          const [c, im] = await Promise.all([g.title ? DB.get(P('games/' + w)) : null, pics(w)]), b = $('#ps', box); if (who !== w || !b) return;
+          const page = (k, el, big) => {
+            if (k === 'g') { if (c) play(el, String(c), false); else el.innerHTML = A.planHTML(p, ''); }
+            else if (k === 's') el.innerHTML = `<div class="tslide sc"><div class="row"><span class="ticket">대본</span><span class="grow"></span><b class="small">${esc(title || '')}</b></div><div style="margin-top:14px">${scriptHTML({ ...T(), short: false }, title, nameOf(w))}</div></div>`;
+            else el.innerHTML = slide(+k, T(), title, im);
+            if (big) el.querySelector('.tslide')?.classList.add('huge');
           };
-          if (tk) $('#dk', box).onclick = (e) => { const y = e.target.closest('[data-k]'); if (y) open(y.dataset.k); };
-          open(c || !tk ? 'g' : '0');
+          let cur = c || !tk ? 'g' : '0';
+          const open = (k) => { cur = k; box.querySelectorAll('#dk [data-k]').forEach((y) => y.classList.toggle('on', y.dataset.k === k)); page(k, b); };
+          const stage = () => { // 전체 화면 발표: ← → 로 넘기기, Esc 로 닫기
+            const ov = document.createElement('div'); ov.className = 'stage'; ov.tabIndex = -1;
+            ov.innerHTML = `<div class="stbar"><b>${esc(title || '')} <span class="small">${esc(nameOf(w))}</span></b><span class="grow"></span>${PG.map(([k, l]) => `<button class="btn sm" data-k="${k}">${l}</button>`).join('')}<button class="btn sm" data-k="x">닫기 ✕</button></div><div class="stbody"></div><button class="stnav l" data-k="prev" aria-label="이전">‹</button><button class="stnav r" data-k="next" aria-label="다음">›</button>`;
+            document.body.append(ov); const body = $('.stbody', ov); let n = PG.findIndex(([k]) => k === cur);
+            const show = () => { const k = PG[n][0]; ov.querySelectorAll('.stbar [data-k]').forEach((y) => y.classList.toggle('on', y.dataset.k === k)); page(k, body, true); };
+            const close = () => { removeEventListener('keydown', key, true); ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); open(PG[n][0]); };
+            const go = (d) => { n = (n + d + PG.length) % PG.length; show(); };
+            const key = (e) => { if (!ov.isConnected) return removeEventListener('keydown', key, true); if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (['ArrowRight', 'PageDown', ' '].includes(e.key) && !(e.target.closest && e.target.closest('iframe'))) { e.preventDefault(); go(1); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); } };
+            ov.onclick = (e) => { const y = e.target.closest('[data-k]'); if (!y) return; const k = y.dataset.k; if (k === 'x') close(); else if (k === 'prev') go(-1); else if (k === 'next') go(1); else { n = PG.findIndex(([q]) => q === k); show(); } };
+            addEventListener('keydown', key, true); document.addEventListener('fullscreenchange', function f() { if (!document.fullscreenElement) { document.removeEventListener('fullscreenchange', f); if (ov.isConnected) close(); } });
+            show(); ov.focus(); if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+          };
+          $('#dk', box).onclick = (e) => { const y = e.target.closest('[data-k]'); if (!y) return; if (y.dataset.k === 'big') stage(); else open(y.dataset.k); };
+          document.querySelectorAll('.stage').forEach((s) => s.remove()); open(cur);
         };
       },
       cup(r) {
